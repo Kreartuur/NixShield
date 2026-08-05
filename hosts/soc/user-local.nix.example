@@ -1,0 +1,5 @@
+{ ... }:
+
+{
+  nixshield.user.name = "nixos";
+}

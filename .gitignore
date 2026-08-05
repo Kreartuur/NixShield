@@ -1,0 +1,7 @@
+result
+result-*
+.direnv
+secrets/
+hosts/*/hardware-configuration.nix
+hosts/*/boot-local.nix
+hosts/*/user-local.nix
