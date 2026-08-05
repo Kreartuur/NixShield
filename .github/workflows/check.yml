@@ -2,7 +2,11 @@ name: Nix syntax and evaluation
 
 on:
   push:
+    branches:
+      - main
   pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -10,15 +14,33 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: cachix/install-nix-action@v31
-      - name: Create CI-only hardware files
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prepare example host configurations
         run: |
           for host in workstation admin pentest soc; do
-            cp hosts/$host/hardware-configuration.nix.example hosts/$host/hardware-configuration.nix
-            cp hosts/$host/boot-local.nix.example hosts/$host/boot-local.nix
-            cp hosts/$host/user-local.nix.example hosts/$host/user-local.nix
+            cp "hosts/$host/hardware-configuration.nix.example" \
+               "hosts/$host/hardware-configuration.nix"
+
+            cp "hosts/$host/boot-local.nix.example" \
+               "hosts/$host/boot-local.nix"
+
+            cp "hosts/$host/user-local.nix.example" \
+               "hosts/$host/user-local.nix"
           done
+
+          git add -f \
+            hosts/*/hardware-configuration.nix \
+            hosts/*/boot-local.nix \
+            hosts/*/user-local.nix
+
       - name: Evaluate configurations
         run: nix flake check --no-build --show-trace
